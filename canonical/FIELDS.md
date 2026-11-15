@@ -1,6 +1,6 @@
 # 标记上有哪些字段 —— 实测清单，以及哪些**不该**在解析时拆
 
-**状态：规范性草案。** 与 [INGESTION.md](INGESTION.md)、[IDENTITY.md](IDENTITY.md)
+**状态：正式规范。** 与 [INGESTION.md](INGESTION.md)、[IDENTITY.md](IDENTITY.md)
 配套。这一份回答：一条标记上能拿到什么，以及拿到之后**存到什么程度**。
 
 数字全部来自一份真实档案（`20260801T005010Z-3eef52`，2933 条标记，五种媒介），

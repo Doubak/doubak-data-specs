@@ -1,7 +1,7 @@
 # doubak-data-specs 设计方案
 
-> 状态：草案 v0.1（2026-07-28）。本文只覆盖 **`bundle/`**（插件产出的容器格式）。
-> `canonical/` 按既定判断**推迟**——它要对着真实抓取数据来设计，现在凭空对着 15 年没见过的豆瓣 markup 建模，只会得到一个碰上 2011 年的页面就碎掉的 schema。
+> 状态：初版设计记录（2026-07-28，保留早期方案推演语境；当前生效规范见 [bundle/v1/SPEC.md](bundle/v1/SPEC.md)，当前版本 `bundle/1.5`）。本文只覆盖 **`bundle/`**（插件产出的容器格式）。
+> `canonical/` 在当时按既定判断先行推迟（现已基于真实档案实测落地为 `canonical/1.4`，见 [canonical/README.md](canonical/README.md)）——它要对着真实抓取数据来设计，凭空对着 15 年没见过的豆瓣 markup 建模，只会得到一个碰上 2011 年的页面就碎掉的 schema。
 
 ## 0. 为什么这份 spec 要先落地
 

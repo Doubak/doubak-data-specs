@@ -1,6 +1,6 @@
 # doubak bundle 格式规范 v1
 
-**当前 spec_version: `bundle/1.5`** ｜ 状态：草案 ｜ 2026-11-10
+**当前 spec_version: `bundle/1.5`** ｜ 状态：正式规范 ｜ 2026-11-10
 
 本目录描述**大版本 1 这一整条线**。读者接受任何 `bundle/1.x`；已经写下的 `bundle/1.0` 档案仍然合法，不需要、也不可能重抓。
 
@@ -785,7 +785,7 @@ schema 里 `spec_version` 是 **pattern（`^bundle/1\.[0-9]+$`）而不是 const
 | 生命周期 | 用户跑过就**冻结** | 随时可改 |
 | 为什么 | 不能请人重爬 | 拿 WARC 重跑解析器不要钱 |
 
-`canonical/` **刻意推迟**，理由见 `canonical/README.md`。
+`canonical/` 在首批真实档案测量完成后落地（当前 `canonical/1.4`），演进脉络见 `canonical/README.md`。
 
 ---
 
