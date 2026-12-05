@@ -39,19 +39,19 @@
 其余取值一律**不得**作为内容解析。它们仍应保留为「我们试过、结果是这样」的观测
 记录——那是重训分类器的原料，也是缺口的证据。
 
-### 2.1.1 原始首屏证据不成为个人回复实体
+### 2.1.1 广播详情与原始首屏证据的边界
 
 `broadcast.comments_snapshot` 是可选采集的单个回复首屏，不是回复枚举。
 JSON 内第三方作者、正文、附件与 `replies` 预览只保留在原始 WARC，
 不得生成个人 Canonical 记录、修订或缺失推断；接口返回空列表也不代表原有回复已删除。
 解析器可以报告 capture ID、intent、verdict 与 `first_page_only` 范围，不复制回复正文。
 
-`broadcast.item` 的 HTML 不可直接使用广播列表版式抽取器。当前实现同样只报告
-`detail_html_only` 原始证据；以后若基于正常样本摄取正文，必须归一到已有广播的
-单一 `revisions`，不能建立平行的 `detail_revisions`。
-上述报告包括失败响应的 verdict，不能把“有捕获记录”说成“成功保存回复”。
-此原始证据边界同样适用于本人 personal topic 的详情与 nested 首屏，
-不得仅因接口路径包含 `group/topic` 就摄取成小组主帖或个人回复实体。
+`broadcast.item` 的 HTML 不可直接使用广播列表版式抽取器，需按对象类型区分处理：
+
+- `status` 详情 HTML 与所有非 `ok` 捕获仅报告 `detail_html_only` 原始证据（包含失败响应的 `verdict`，不能把“有捕获记录”说成“成功保存回复”）；
+- 经核验作者归属（`_COMMENTS_CONFIG.author.id === ownerUid`）与目标 ID 一致的 personal topic（`/topic/<id>/`）`verdict: ok` 详情 HTML，当对应广播在列表页被截断且同一 `/topic/<id>/` 未被 `note.item` 归档为正式日记（`longform`）时，可提取全文、`text_parts` 与内嵌图**归一到已有广播的单一 `revisions`**，不能建立平行的 `detail_revisions`，也不得为无 `broadcast.timeline` 对应的孤儿详情页凭空造出没有 `data-sid` 的广播记录。
+- 详情合入后应将 `text_truncated` 置为 `false` 并保留 `full_text_url` 作溯源；后续再次观察到同一条广播在列表页的截断摘要时，须以 `omitted_fields` 保留已有全文，不得覆写回截断状态或制造假修订。仅当重新抓取到已编辑的详情页时才追加新修订。
+- 本人或公开归档的 personal topic 详情与 nested 首屏均不得仅因接口路径包含 `group/topic` 就摄取成小组主帖或个人回复实体。
 
 ### 2.2 `login` 是最危险的一种，它长得像好数据
 

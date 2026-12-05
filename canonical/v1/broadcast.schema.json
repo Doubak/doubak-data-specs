@@ -59,7 +59,7 @@
     "revisions": {
       "type": "array",
       "minItems": 1,
-      "description": "按 `first_observed_at` 升序。\n\n【实测 3394 条记录对 3394 条修订，一比一】这不是巧合，是「发布即冻结」在数据上的样子，也是一条免费的自检：多出第二条修订【不是】用户改了广播，是抽取器或页面变了，值得去看。有 24 条被观测了不止一次，内容全都没变。\n\n【但不能写成 maxItems: 1】跨 `parser_version` 的修订本来就该并存（../INGESTION.md §4.4：只比较同一 parser_version 的修订）。修好一个抽取器 bug 之后重跑，产出第二条修订是正确行为。所以这是一条【应当检查的性质】，不是 schema 约束——同一 parser_version 内多于一条才是问题。",
+      "description": "按 `first_observed_at` 升序。\n\n【普通 status 广播发布即冻结，personal topic 可编辑】普通广播（`/status/<sid>/`）在同 `parser_version` 下通常只有 1 条修订；而 `/topic/<id>/` 形态的 personal topic 长广播支持详情补全（从列表截断修订推进到详情全文修订）及作者编辑，因此在单一 `revisions` 内合法拥有多条修订（不得建立平行的 `detail_revisions`）。\n\n【不能写成 maxItems: 1】跨 `parser_version` 的修订也本来就该并存（../INGESTION.md §4.4：只比较同一 parser_version 的修订）。",
       "items": {
         "$ref": "#/$defs/revision"
       }
@@ -112,19 +112,43 @@
                 "string",
                 "null"
               ],
-              "description": "正文，原样保留（只剥标签）。\n\n【多数广播没有正文】实测 3394 条里只有 804 条有（23.7%），其余是纯标记动作。所以 null 是常态，不是抽取失败。\n\n【被截断时这里存的是开头，不是全文】见 text_truncated。豆瓣那个「（全文）」是链接文字、不是用户写的字，所以【不进正文】——与「未知作品」「1740人浏览」「暂无封面」同一条规则：占位符不是内容。"
+              "description": "正文，原样保留（只剥标签）。\n\n【多数广播没有正文】实测 3394 条里只有 804 条有（23.7%），其余是纯标记动作。所以 null 是常态，不是抽取失败。\n\n【被截断时列表页只存开头，详情补全后存全文】见 text_truncated。豆瓣那个「（全文）」是链接文字、不是用户写的字，所以【不进正文】——与「未知作品」「1740人浏览」「暂无封面」同一条规则：占位符不是内容。"
+            },
+            "text_parts": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "description": "正文的分段，带上正文里的行内链接（外链已解包 link2、@豆友、话题、作品名等）。\n\n【不变量：把每段的 text 依次拼起来，必须逐字等于 text】。没有行内链接时为 null。",
+              "items": {
+                "type": "object",
+                "required": [
+                  "text"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "description": "这一段的文字。"
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "这一段是个链接时，它指向哪儿。【绝对 URL，实体已解码，link2 中转已解包】。没有这个键表示纯文字。"
+                  }
+                }
+              }
             },
             "text_truncated": {
               "type": "boolean",
               "default": false,
-              "description": "豆瓣把这条广播的正文截断了，`text` 里只有开头。\n\n【没有这个字段，档案就在说假话】存着半截正文而不声明它是半截的，读者无从分辨——与「浏览计数进正文」是同一类错：不报错，只是让档案说了假话。实测 804 条有正文的广播里 2 条这样（0.2%）。\n\n【判据是结构，不是文字】认的是 blockquote 末尾那个 `<a href=\"…\">（全文）</a>` 元素，不是「正文以（全文）三个字结尾」。后者会把一条用户自己打了「（全文）」结尾的广播误判成截断，而给一条完整正文盖上「不完整」的戳，和漏判一样是在说假话。"
+              "description": "当前修订中的 `text` 是否仍为豆瓣截断后的开头。\n\n【没有这个字段，档案就在说假话】存着半截正文而不声明它是半截的，读者无从分辨——与「浏览计数进正文」是同一类错：不报错，只是让档案说了假话。\n\n【判据是结构，不是文字】列表页认的是 blockquote 末尾那个 `<a href=\"…\">（全文）</a>` 元素，不是「正文以（全文）三个字结尾」。\n\n【经 broadcast.item 补全后置为 false】当对应 personal topic（`/topic/<id>/`）长广播已由经核验的 `broadcast.item` 详情页合入全文后，本字段置为 `false`，同时保留 `full_text_url` 作溯源；后续再次观察到列表页的截断卡片不得把它覆写回 `true`。"
             },
             "full_text_url": {
               "type": [
                 "string",
                 "null"
               ],
-              "description": "被截断时，全文在哪。\n\n【实测它指向的东西通常已经在档案里了】那两条的 href 都指向一篇日记，而两篇日记的全文早就抓下来了（longform.ndjson 里的 872015292 与 868128497）。\n\n所以这不是「档案缺了数据」，是「档案缺了一个指针」——全文一直都在，只是没有任何东西说这条广播的正文是它的开头。下游应当优先把它接回本地的长文记录，接不上再考虑别的。"
+              "description": "列表页截断时「（全文）」链接指向的 URL（实体已解码）。\n\n【`/topic/<id>/` 被两类内容共用】早期样本中的 `（全文）` 指向正式日记（`/note/<id>/` 或收录在 `/people/<user>/notes` 中的 `/topic/<id>/`），其全文在 `longform.ndjson`；但豆瓣也把不会出现在日记列表里的超长广播（personal topic）放在 `/topic/<id>/` 下。\n\n- 若对应 `/topic/<id>/` 是正式日记且已在 `longform.ndjson`，下游应核对存在性后接回本地日记页；\n- 若是未入日记列表的长广播，则由已登录抓回的 `broadcast.item` 补全到本记录的 `text`/`text_parts`/`images`（并将 `text_truncated` 置为 `false`），`full_text_url` 仍原样保留作溯源；\n- 下游不得在本地无对应长文时盲目按 URL 形状生成死链。"
             },
             "action": {
               "type": [

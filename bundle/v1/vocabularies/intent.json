@@ -20,7 +20,7 @@
     "profile.overview": "个人主页总览",
     "profile.category_entry": "某个分类的入口页，声明数量的来源（其后可接 medium，如 profile.category_entry.movie）",
     "broadcast.timeline": "广播列表页",
-    "broadcast.item": "单条 status 或本人 personal topic 详情 HTML；独立于回复 API，不保证正文比列表更完整。",
+    "broadcast.item": "单条 status 或 personal topic（/topic/<id>/）详情 HTML；独立于回复 API。已登录视角下可用于补全被列表截断的长广播正文，或作为可选回复快照的独立详情页证据。",
     "interest.list": "标记列表；其后接 medium 与 status，如 interest.list.movie.collect",
     "interest.item": "作品条目详情页。属【目录数据】，写入 catalog-* 段，可整批丢弃",
     "note.list": "日记列表",
